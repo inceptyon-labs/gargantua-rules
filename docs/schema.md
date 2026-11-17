@@ -235,6 +235,23 @@ update_sources:
     explanation: Released on GitHub; the app has no update feed.
 ```
 
+### Team Successions
+
+Gargantua refuses an update signed by a different Developer ID team than the installed copy. When a project really did change signer, list the change under the optional top-level key `team_successions` in the same files. An update signed by `to_team_id` may then replace a copy signed by `from_team_id`, whichever source offers it. Every other check still applies: the new copy must be validly signed with an Apple-issued Developer ID for `to_team_id` and notarized.
+
+Add one only after checking both signatures yourself (`codesign -dvv` on the installed copy and on the vendor's new download) and confirming the new team is the project's own.
+
+Required fields: `bundle_id`, `name`, `from_team_id`, `to_team_id`, `explanation` (which release changed, and the signer names). One entry per `bundle_id` and `from_team_id` pair.
+
+```yaml
+team_successions:
+  - bundle_id: com.example.Example
+    name: Example
+    from_team_id: ABCDE12345
+    to_team_id: FGHIJ67890
+    explanation: Example 4.0 is signed with Example Inc's Developer ID; 3.x was signed with the founder's.
+```
+
 ## Safety Heuristics
 
 - `safe`: disposable caches, logs, derived artifacts, rebuildable state.

@@ -450,10 +450,44 @@ def validate_update_file!(errors, ids, bundle_ids, file)
     end
   end
 
+  validate_team_successions!(errors, doc["team_successions"], file)
   entries.length
 rescue Psych::Exception => error
   errors << "#{file}: invalid YAML: #{error.message}"
   0
+end
+
+def validate_team_successions!(errors, successions, file)
+  return if successions.nil?
+
+  unless successions.is_a?(Array)
+    errors << "#{file}: team_successions must be an array"
+    return
+  end
+
+  seen = {}
+  successions.each_with_index do |entry, index|
+    context = "#{file}: team_successions[#{index}]"
+    unless entry.is_a?(Hash)
+      errors << "#{context}: must be a mapping"
+      next
+    end
+
+    %w[bundle_id name from_team_id to_team_id explanation].each do |field|
+      require_string!(errors, entry[field], "#{context}: #{field}")
+    end
+    %w[from_team_id to_team_id].each do |field|
+      team_id = entry[field]
+      if team_id.is_a?(String) && team_id !~ /\A[A-Z0-9]{10}\z/
+        errors << "#{context}: #{field} must be a 10-character Apple Team ID"
+      end
+    end
+    errors << "#{context}: from_team_id and to_team_id are the same" if entry["from_team_id"] == entry["to_team_id"]
+
+    key = [entry["bundle_id"], entry["from_team_id"]]
+    errors << "#{context}: duplicate succession for #{key.join(' from ')}" if seen.key?(key)
+    seen[key] = true
+  end
 end
 
 cleanup_files = yaml_files(File.join(root, "rules", "cleanup"))
