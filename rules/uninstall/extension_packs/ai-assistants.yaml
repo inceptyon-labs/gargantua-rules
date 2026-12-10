@@ -37,6 +37,7 @@ remnant_rules:
       extension_ids:
         - amazonwebservices.amazon-q-vscode
         - amazonwebservices.aws-toolkit-vscode
+    regenerates: false
     tags: [extension_pack, ai_assistant]
 
   - id: cline_family_data
@@ -54,4 +55,5 @@ remnant_rules:
         - saoudrizwan.claude-dev
         - rooveterinaryinc.roo-cline
         - kilocode.kilo-code
+    regenerates: false
     tags: [extension_pack, ai_assistant]
