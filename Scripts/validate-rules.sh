@@ -205,6 +205,13 @@ def validate_app_scope!(errors, rule, context)
   validate_optional_string_array!(errors, scope["bundle_ids"], "#{context}: applies_to.bundle_ids")
   validate_optional_string_array!(errors, scope["exclude_bundle_ids"], "#{context}: applies_to.exclude_bundle_ids")
   validate_optional_string_array!(errors, scope["extension_ids"], "#{context}: applies_to.extension_ids")
+  extension_ids = scope["extension_ids"]
+  if extension_ids.is_a?(Array) && !extension_ids.empty?
+    tags = rule["tags"].is_a?(Array) ? rule["tags"] : []
+    unless tags.include?("extension_pack")
+      errors << "#{context}: applies_to.extension_ids requires the extension_pack tag"
+    end
+  end
 end
 
 def validate_cleanup_file!(errors, ids, valid_safety, file)
