@@ -204,6 +204,7 @@ def validate_app_scope!(errors, rule, context)
 
   validate_optional_string_array!(errors, scope["bundle_ids"], "#{context}: applies_to.bundle_ids")
   validate_optional_string_array!(errors, scope["exclude_bundle_ids"], "#{context}: applies_to.exclude_bundle_ids")
+  validate_optional_string_array!(errors, scope["extension_ids"], "#{context}: applies_to.extension_ids")
 end
 
 def validate_cleanup_file!(errors, ids, valid_safety, file)
